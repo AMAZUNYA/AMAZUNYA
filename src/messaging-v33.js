@@ -1,7 +1,7 @@
 // AMAZUNYA V3.3 — messagerie privée, authentification et RLS Supabase.
 const esc=(x='')=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function createMessaging(client,notify){
- let user=null,threads=[],publicNames={},currentId=null,messages=[],loading=false,loadingMessages=false,error='',sendBusy=false;
+ let user=null,threads=[],publicNames={},currentId=null,messages=[],loading=false,loadingMessages=false,error='',sendBusy=false,contactBusy=false;
  let repaint=()=>{},page=()=>'',navigate=()=>{};
  function attach(opts){repaint=opts.repaint;page=opts.page;navigate=opts.navigate;}
  function refresh(){if(page()==='messages')repaint();}
@@ -47,26 +47,38 @@ export function createMessaging(client,notify){
  async function contact(recipientId){
   if(!user){navigate('auth');notify('Connectez-vous pour contacter ce membre.');return;}
   if(recipientId===user.id){notify('Vous ne pouvez pas vous contacter vous-même.');return;}
-  if(!/^[a-f0-9-]{36}$/i.test(recipientId))return;
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(recipientId)||contactBusy)return;
+  contactBusy=true;
   try{
    // Réutiliser une conversation existante avant d'en créer une.
    if(!threads.length)await loadThreads();
    const existing=threads.find(t=>(t.sender_id===user.id&&t.recipient_id===recipientId)||(t.recipient_id===user.id&&t.sender_id===recipientId));
    if(existing){navigate('messages');await loadMessages(existing.id);return;}
    const {data,error:err}=await client.from('conversations').insert({sender_id:user.id,recipient_id:recipientId}).select('id,sender_id,recipient_id,created_at').single();
-   if(err)throw err;
+   if(err){
+    // Deux membres peuvent contacter l'autre au même instant : reprendre la conversation existante.
+    if(err.code==='23505'){
+     await loadThreads();
+     const found=threads.find(t=>(t.sender_id===user.id&&t.recipient_id===recipientId)||(t.recipient_id===user.id&&t.sender_id===recipientId));
+     if(found){navigate('messages');await loadMessages(found.id);return;}
+    }
+    throw err;
+   }
    threads.unshift(data);navigate('messages');await loadMessages(data.id);
   }catch(err){notify('Contact impossible : '+(err.message||'Une erreur est survenue'));}
+  finally{contactBusy=false;}
  }
  async function send(form){
   if(!user||!currentId||sendBusy)return;
   const body=String(new FormData(form).get('body')||'').trim();
   if(body.length<1||body.length>2000)return;
+  const targetId=currentId;
+  const senderId=user.id;
   sendBusy=true;const btn=form.querySelector('button[type="submit"]');btn.disabled=true;
   try{
-   const {error:err}=await client.from('direct_messages').insert({conversation_id:currentId,sender_id:user.id,body});
+   const {error:err}=await client.from('direct_messages').insert({conversation_id:targetId,sender_id:senderId,body});
    if(err)throw err;
-   await loadMessages(currentId);
+   if(user?.id===senderId&&currentId===targetId)await loadMessages(targetId);
   }catch(err){notify('Envoi impossible : '+(err.message||'Erreur'));}
   finally{sendBusy=false;btn.disabled=false;}
  }
