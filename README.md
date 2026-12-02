@@ -1,103 +1,71 @@
-# AMAZUNYA — Prototype PWA responsive
+# AMAZUNYA — PWA bêta V3.2
 
-Prototype interactif **front-end**, basé sur le logo original fourni par le porteur du projet.
+Site : https://amazunya.github.io/AMAZUNYA/
 
-## Démarrer
+Application statique HTML/CSS/JavaScript, hébergée sur GitHub Pages et connectée à Supabase. L'identité visuelle et le logo original AMAZUNYA sont conservés.
 
-Prérequis : Python 3 (aucune dépendance npm requise).
+## Fonctionnalités réellement intégrées
+
+- Inscription et connexion par e-mail avec **Supabase Auth**, session persistante et déconnexion.
+- Profil personnel sauvegardé dans `public.profiles` : nom, catégorie de compte, ville, activité, présentation et site web.
+- Publication **volontaire** d'un profil professionnel/association ; privé par défaut.
+- Annuaire public `professional_directory` filtrable par nom, ville ou activité. Adresse e-mail jamais présentée.
+- Marketplace V3.2 : création de **produits et services**, brouillons privés, publication, consultation, modification et suppression de ses propres annonces.
+- Recherche des annonces, séparation produits/services, prix facultatif en EUR, aucune transaction financière.
+- Interface responsive et PWA avec service worker, manifeste, logo et icônes.
+- Les événements de communauté et les conversations sont **toujours des démonstrations locales**, et ne représentent pas des services réels.
+
+## Structure
+
+- `index.html`, `styles.css`, `sw.js`, `manifest.webmanifest`
+- `src/main.js` — navigation et authentification
+- `src/supabase-client.js`, `src/supabase-config.js` — connexion au projet Supabase avec clé **publishable uniquement**
+- `src/profiles-v31.js` — profils persistants, annuaire
+- `src/listings-v32.js` — annonces, brouillons, gestion par propriétaire
+- `src/data.js` — exemples exclusivement pour les rubriques encore en démonstration
+- `assets/` — logo et icônes
+
+## Base de données et sécurité
+
+Le projet Supabase relié au site dispose des tables `public.profiles` et `public.listings`, et de la vue `public.professional_directory` avec `security_invoker=true`.
+
+Row Level Security (RLS) protège les données :
+- Profil privé visible/modifiable uniquement par son propriétaire ; profil public visible par tous seulement après consentement.
+- Annonces en brouillon visibles uniquement par leur auteur.
+- Annonces publiées visibles en lecture publique.
+- Seul un utilisateur connecté peut créer une annonce et seul son auteur peut la modifier ou supprimer.
+- Le navigateur n'embarque **aucune clé service_role ni secret**.
+
+**Important :** Les profils et annonces publics sont des contenus publiés par les utilisateurs. Leur exactitude n'est pas vérifiée par AMAZUNYA.
+
+## Tester V3.2
+
+1. Ouvrir https://amazunya.github.io/AMAZUNYA/#auth, confirmer son adresse e-mail et se connecter.
+2. Ouvrir `#profile`, renseigner l'activité puis enregistrer ; cocher la publication uniquement si souhaitée.
+3. Vérifier la fiche dans `#pro`.
+4. Ouvrir `#market`, créer une annonce en brouillon, puis la publier.
+5. Vérifier la consultation publique depuis une fenêtre privée, la modification et la suppression de sa propre annonce.
+6. Sur un navigateur où l'ancienne PWA reste visible, actualiser la page en forçant le chargement réseau (Ctrl+F5).
+
+Ces étapes décrivent la **recette manuelle à réaliser** ; l'enregistrement de fichiers dans GitHub et les contrôles SQL ne prouvent pas à eux seuls que les parcours complets ont réussi dans un vrai navigateur.
+
+## Démarrage local
+
+Depuis la racine du dépôt :
 
 ```bash
-cd amazunya-pwa
 python3 -m http.server 8080
 ```
 
-Ouvrir http://localhost:8080 dans un navigateur. Ne pas ouvrir `index.html` directement en `file://` (les modules JavaScript et le service worker requièrent un serveur HTTP). Pour un test mobile depuis un autre appareil, publier le projet sur un hébergement HTTPS ou configurer un environnement local sécurisé.
+Puis ouvrir http://localhost:8080. Ne pas lancer le site avec `file://`.
 
-## Fonctionnalités du prototype
+## Limites avant lancement commercial
 
-- Accueil responsive, identité visuelle AMAZUNYA, navigation ordinateur et mobile.
-- Annuaire Pro filtrable et recherchable, avec ouverture de conversations démo.
-- Marketplace avec produits fictifs, catégories et fiches de présentation.
-- Espace Communauté avec événements fictifs.
-- Messagerie simulée, enregistrée dans le navigateur via `localStorage`.
-- Profil modifiable, sauvegardé dans le navigateur via `localStorage`.
-- Manifeste PWA, icônes générées depuis le logo transmis, service worker pour les ressources de base hors connexion après première visite.
+- Les paiements, commandes, remboursements et commissions ne sont pas implémentés.
+- Les échanges privés et les événements ne sont pas encore reliés à Supabase.
+- Pas de contrôle d'identité des professionnels, de modération/signalement complet, ni de système d'évaluation fiable.
+- Le dispositif RGPD, les mentions légales/CGU, la gestion des signalements et les procédures d'exploitation doivent être définis avant un lancement public élargi.
+- L'analyseur de sécurité Supabase signale que la protection contre les mots de passe compromis est désactivée. L'activer depuis le tableau de bord Auth si elle est disponible dans le projet.
+- Un test de bout en bout dans le navigateur et la confirmation du déploiement GitHub Pages de la dernière révision restent nécessaires.
 
-**Aucune donnée, transaction ou conversation réelle** : le prototype ne contient aucun backend ni authentification. Ne pas saisir de données sensibles ou personnelles réelles dans cette démo.
-
-## Organisation
-
-```text
-amazunya-pwa/
-├── index.html                 # Shell HTML, navigation, conteneurs
-├── styles.css                 # Charte graphique responsive
-├── manifest.webmanifest       # Métadonnées PWA
-├── sw.js                      # Cache de fichiers statiques
-├── assets/
-│   ├── amazunya-logo.jpg      # Logo original transmis
-│   ├── icon-192.png           # Icône PWA
-│   └── icon-512.png           # Icône PWA
-└── src/
-    ├── data.js               # Fixtures de démonstration
-    └── main.js               # Routeur, filtres, interactions
-```
-
-## Architecture proposée pour le MVP de production
-
-- Frontend : Next.js / React, TypeScript, composants partagés, i18n et accessibilité.
-- API : NestJS (monolithe modulaire) ou backend équivalent.
-- Base de données : PostgreSQL, migrations, index métier et localisation.
-- Stockage images : service objet compatible S3 avec contrôle d'accès.
-- Authentification : fournisseur géré / OIDC, vérification d'adresse email, gestion des rôles, sessions sécurisées.
-- Recherche : PostgreSQL pour démarrer ; service spécialisé si nécessaire.
-- Modules métier : `accounts`, `profiles`, `organizations`, `categories`, `locations`, `listings`, `service-requests`, `quotes`, `conversations`, `events`, `moderation`, `notifications`, `subscriptions`.
-- Exploitation : CI/CD, logs sans données sensibles, sauvegardes, monitoring, politique de rétention et gestion des incidents.
-
-### Exemple d'API prévue (non implémentée dans ce prototype)
-
-```text
-GET    /api/v1/professionals?query=&city=&category=
-GET    /api/v1/professionals/:id
-POST   /api/v1/service-requests
-POST   /api/v1/quotes
-GET    /api/v1/listings
-POST   /api/v1/listings
-GET    /api/v1/events
-GET    /api/v1/conversations
-POST   /api/v1/conversations/:id/messages
-GET    /api/v1/me
-PATCH  /api/v1/me
-POST   /api/v1/reports
-```
-
-### Schéma de données minimal
-
-- `users(id, email, created_at)`
-- `profiles(user_id, display_name, city, bio, visibility)`
-- `organizations(id, owner_id, name, type, verification_status)`
-- `professional_profiles(id, organization_id, category_id, location_id, description)`
-- `categories(id, label, parent_id)`
-- `locations(id, country_code, city, latitude, longitude)`
-- `listings(id, organization_id, category_id, title, status, created_at)`
-- `service_requests(id, requester_id, category_id, location_id, description, status)`
-- `quotes(id, request_id, provider_id, amount, status)`
-- `conversations(id, created_at)` and `conversation_members(conversation_id, user_id)`
-- `messages(id, conversation_id, sender_id, content, created_at)`
-- `events(id, organizer_id, title, starts_at, location_id, status)`
-- `reports(id, reporter_id, target_type, target_id, status)`
-- `audit_logs(id, actor_id, action, timestamp)`
-
-Les permissions doivent être vérifiées **côté serveur** ; l'accès aux messages doit être réservé aux membres autorisés de la conversation. Validation des entrées, limitation de débit, traitement des signalements et exigences RGPD/DSA avant mise en production.
-
-## Prochaines étapes
-
-1. Entretiens et test terrain des parcours Pro/Services.
-2. Validation des maquettes, catégories, critères de recherche, termes multilingues.
-3. Spécification des rôles, cas d'utilisation, états d'erreur, modération et critères de recette.
-4. Backend de staging : comptes réels, profils, fiches pro, devis et messagerie.
-5. Tests automatiques (accessibilité, sécurité, intégration), recette et déploiement HTTPS.
-6. Paiements et marketplace transactionnelle uniquement dans un lot ultérieur.
-
-## Limites
-
-Ce prototype est destiné à valider l'interface et les interactions. Les commerces, événements et profils sont inventés. Il n'existe ici ni comptes utilisateurs sécurisés, ni stockage serveur, ni mise en relation réelle, ni commande, ni paiement, ni avis vérifiés.
+Ne pas placer de données privées ou de secrets dans le code source public.
