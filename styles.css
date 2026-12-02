@@ -12,3 +12,17 @@
 .publish-option input{width:19px;height:19px;flex-shrink:0;accent-color:#58d4c4;margin-top:1px}
 #v31-profile-feedback{font-size:13px;line-height:1.5;color:#f5d395;margin-top:14px}
 .content-card a.mini-btn{display:inline-flex;align-items:center;text-decoration:none}
+
+/* AMAZUNYA V3.2 — annonces produits et services */
+.market-management{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:16px;margin-top:30px}
+.market-management .section-panel{align-self:start}
+.market-management h2{font:700 22px Outfit,sans-serif;margin:0 0 12px}
+.listing-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:13px 0;border-bottom:1px solid #335360}
+.listing-row strong{display:block;color:#e8f4f4;font-size:13px;overflow-wrap:anywhere}
+.listing-row small{display:block;color:#a6bbc1;margin-top:5px;font-size:11px}
+.listing-actions{display:flex;gap:7px;flex-wrap:wrap}
+.listing-actions button{padding:9px;font-size:11px}
+#listing-feedback{color:#f1d491;font-size:13px;margin:12px 0}
+#listing-form button[type=submit]{margin-right:9px;margin-bottom:8px}
+@media(max-width:900px){.market-management{grid-template-columns:1fr}}
+@media(max-width:420px){.listing-row{flex-direction:column}}
