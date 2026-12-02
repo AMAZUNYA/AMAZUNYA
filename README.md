@@ -13,6 +13,7 @@ Application statique HTML/CSS/JavaScript, hébergée sur GitHub Pages et connect
 - Marketplace V3.2 : création de **produits et services**, brouillons privés, publication, consultation, modification et suppression de ses propres annonces.
 - Recherche des annonces, séparation produits/services, prix facultatif en EUR, aucune transaction financière.
 - Messagerie V3.3 : conversations privées entre membres, envoi et consultation de messages Supabase, contact depuis les profils publics et annonces publiées, actualisation manuelle.
+- Fiabilisation de la messagerie : impossibilité de dupliquer une conversation entre les mêmes membres et actualisation au retour sur l'onglet (sans interrompre un message en cours de rédaction).
 - Interface responsive et PWA avec service worker, manifeste, logo et icônes.
 - Les événements de communauté restent **des démonstrations** ; la messagerie est reliée à Supabase mais exige une validation de bout en bout avec deux comptes.
 
@@ -53,6 +54,16 @@ Row Level Security (RLS) protège les données :
 7. Sur un navigateur où l'ancienne PWA reste visible, actualiser la page en forçant le chargement réseau (Ctrl+F5).
 
 Ces étapes décrivent la **recette manuelle à réaliser** ; l'enregistrement de fichiers dans GitHub et les contrôles SQL ne prouvent pas à eux seuls que les parcours complets ont réussi dans un vrai navigateur.
+
+### Tests du module V3.3
+
+Commande à exécuter depuis la racine du dépôt avec Node.js 22+ :
+
+```bash
+node --test tests/messaging-v33.test.mjs
+```
+
+Le fichier comprend des tests isolés du rendu, de l'échappement HTML, de la réutilisation d'une conversation existante et du traitement d'une création simultanée. Ces tests ne remplacent ni les règles RLS ni les essais entre navigateurs et comptes réels.
 
 ## Démarrage local
 
