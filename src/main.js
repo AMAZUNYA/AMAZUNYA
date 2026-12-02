@@ -73,11 +73,11 @@ async function signOutUser(){
 }
 if(authClient){
   authClient.auth.onAuthStateChange((_event,session)=>{
-    currentUser=session?.user||null;profilesFeature.setUser(currentUser);marketplace.setUser(currentUser);marketplace.setUser(currentUser);
+    currentUser=session?.user||null;profilesFeature.setUser(currentUser);marketplace.setUser(currentUser);
     if(state.page==='auth'||state.page==='profile')render();
   });
   authClient.auth.getUser().then(({data,error})=>{
-    if(!error){currentUser=data?.user||null;profilesFeature.setUser(currentUser);if(state.page==='auth'||state.page==='profile')render();}
+    if(!error){currentUser=data?.user||null;profilesFeature.setUser(currentUser);marketplace.setUser(currentUser);if(state.page==='auth'||state.page==='profile'||state.page==='market')render();}
   }).catch(()=>{});
 }
 
