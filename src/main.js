@@ -83,6 +83,10 @@ if(authClient){
   }).catch(()=>{});
 }
 
+// Rafraîchir les échanges au retour de l'onglet, sans effacer un brouillon en cours.
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden&&state.page==='messages'&&!el('#real-chat-input')?.value?.trim())messaging.loadThreads();
+});
 el('#profile-shortcut').addEventListener('click',()=>navigate('profile'));
 profilesFeature.attach({repaint:render,page:()=>state.page,query:()=>state.query,searchBox,navigate});
 marketplace.attach({repaint:render,page:()=>state.page,query:()=>state.query,searchBox,navigate});
