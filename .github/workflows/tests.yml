@@ -1,0 +1,26 @@
+name: Tests AMAZUNYA
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Vérifier les tests de messagerie
+        run: node --test tests/*.test.mjs
+      - name: Vérifier la syntaxe des modules
+        run: |
+          for f in src/*.js sw.js; do node --check "$f"; done
