@@ -23,7 +23,7 @@ export function createProfiles(client,notify){
       if(error)throw error;
       directory=data||[];
     }catch(error){listError=error.message||'Erreur réseau';}
-    finally{listLoading=false;refreshIf('pro')}
+    finally{listLoading=false;refreshIf('pro');refreshIf('home')}
   }
   let repaint=()=>{},currentPage=()=>'',searchQuery=()=>'',searchBox=()=>'',navigate=()=>{};
   function attach(opts){repaint=opts.repaint;currentPage=opts.page;searchQuery=opts.query;searchBox=opts.searchBox;navigate=opts.navigate;}
@@ -35,6 +35,12 @@ export function createProfiles(client,notify){
   function card(p){
     const u=websiteURL(p.website||'');
     return `<article class="content-card"><div class="card-top"><div class="card-avatar">✦</div><span class="card-tag">${p.account_type==='association'?'Association':'Professionnel'}</span></div><h3>${esc(p.display_name)}</h3><p>${esc(p.about||'Présentation à venir.')}</p><div class="meta"><span>⌖ ${esc(p.city||'Ville non renseignée')}</span><span>${esc(p.profession||'Activité à préciser')}</span></div><div class="card-bottom"><strong>Profil public</strong>${u?`<a class="mini-btn" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Site web ↗</a>`:''}</div></article>`;
+  }
+  function renderHomePreview(){
+    if(listLoading)return '<div class="notice">Chargement des professionnels réels…</div>';
+    if(listError)return '<div class="notice">Annuaire indisponible pour le moment.</div>';
+    if(!directory.length)return '<div class="empty"><div class="emoji">✦</div><strong>Rejoignez les premiers professionnels AMAZUNYA</strong>Les profils apparaîtront ici après leur publication volontaire. <button class="secondary-btn" data-nav="profile">Créer mon profil →</button></div>';
+    return '<div class="cards-grid">'+directory.slice(0,3).map(card).join('')+'</div>';
   }
   function renderDirectory(){
     const query=searchQuery().trim().toLowerCase();
@@ -68,5 +74,5 @@ export function createProfiles(client,notify){
     }catch(error){feedback.textContent='Erreur : '+(error.message||'Enregistrement impossible');}
     finally{button.disabled=false;button.textContent='Enregistrer mon profil →';}
   }
-  return {attach,setUser,loadProfile,loadDirectory,renderDirectory,renderProfile,submit,getProfile};
+  return {attach,setUser,loadProfile,loadDirectory,renderDirectory,renderHomePreview,renderProfile,submit,getProfile};
 }
