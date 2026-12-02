@@ -1,14 +1,14 @@
 // AMAZUNYA V3.3 — messagerie privée, authentification et RLS Supabase.
 const esc=(x='')=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function createMessaging(client,notify){
- let user=null,threads=[],currentId=null,messages=[],loading=false,loadingMessages=false,error='',sendBusy=false;
+ let user=null,threads=[],publicNames={},currentId=null,messages=[],loading=false,loadingMessages=false,error='',sendBusy=false;
  let repaint=()=>{},page=()=>'',navigate=()=>{};
  function attach(opts){repaint=opts.repaint;page=opts.page;navigate=opts.navigate;}
  function refresh(){if(page()==='messages')repaint();}
  function setUser(next){
   const changed=user?.id!==next?.id;
   user=next;
-  if(changed){threads=[];currentId=null;messages=[];error='';if(user)loadThreads();}
+  if(changed){threads=[];publicNames={};currentId=null;messages=[];error='';if(user)loadThreads();}
   refresh();
  }
  async function loadThreads(){
@@ -20,6 +20,11 @@ export function createMessaging(client,notify){
    if(err)throw err;
    if(user?.id!==id)return;
    threads=data||[];
+   const others=[...new Set(threads.map(t=>t.sender_id===id?t.recipient_id:t.sender_id))];
+   if(others.length){
+    const {data:profiles,error:profileError}=await client.from('profiles').select('id,display_name').in('id',others);
+    if(!profileError&&user?.id===id)publicNames=Object.fromEntries((profiles||[]).map(p=>[p.id,p.display_name]));
+   }
    if(currentId&&!threads.some(t=>t.id===currentId)){currentId=null;messages=[];}
    if(currentId)await loadMessages(currentId);
   }catch(err){if(user?.id===id)error=err.message||'Réseau indisponible';}
@@ -36,7 +41,8 @@ export function createMessaging(client,notify){
   finally{loadingMessages=false;refresh();}
  }
  function title(t){
-  return t.sender_id===user?.id?'Membre contacté':'Nouveau contact';
+  const other=t.sender_id===user?.id?t.recipient_id:t.sender_id;
+  return publicNames[other]||'Membre AMAZUNYA · '+other.slice(0,6);
  }
  async function contact(recipientId){
   if(!user){navigate('auth');notify('Connectez-vous pour contacter ce membre.');return;}
