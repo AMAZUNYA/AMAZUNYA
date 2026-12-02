@@ -15,7 +15,7 @@ export function createMarketplace(client,notify){
       const {data,error:err}=await client.from('listings').select('id,kind,title,description,city,price_eur,created_at').eq('status','publiee').order('created_at',{ascending:false}).limit(100);
       if(err)throw err;publicItems=data||[];loaded=true;
     }catch(err){error=String(err.message||'Réseau indisponible')}
-    finally{loading=false;refresh()}
+    finally{loading=false;refresh();if(page()==='home')repaint()}
   }
   async function loadMine(){
     if(!client||!user)return;
@@ -37,6 +37,12 @@ export function createMarketplace(client,notify){
   function mine(){
     if(!user)return '';
     return `<section class="section-panel"><h2>Mes annonces</h2>${ownerLoading?'<p>Chargement…</p>':ownerError?`<p role="alert">${escapeText(ownerError)}</p>`:myItems.length?myItems.map(x=>`<div class="listing-row"><div><strong>${escapeText(x.title)}</strong><small>${x.status==='publiee'?'Publiée':'Brouillon'} · ${x.kind==='service'?'Service':'Produit'}</small></div><div class="listing-actions"><button class="secondary-btn" data-listing-edit="${x.id}">Modifier</button><button class="secondary-btn" data-listing-delete="${x.id}">Supprimer</button></div></div>`).join(''):'<p>Vous n’avez pas encore créé d’annonce.</p>'}</section>`;
+  }
+  function renderHomePreview(){
+    if(loading)return '<div class="notice">Chargement des annonces réelles…</div>';
+    if(error)return '<div class="notice">Les annonces sont temporairement indisponibles.</div>';
+    if(!publicItems.length)return '<div class="empty"><div class="emoji">◇</div><strong>La marketplace ouvre ses portes</strong>Les premières annonces apparaîtront ici après leur publication par les membres. <button class="secondary-btn" data-nav="market">Déposer une annonce →</button></div>';
+    return '<div class="cards-grid">'+publicItems.slice(0,3).map(card).join('')+'</div>';
   }
   function renderMarket(){
     const term=query().trim().toLocaleLowerCase('fr');
@@ -68,5 +74,5 @@ export function createMarketplace(client,notify){
     if(editId===id)editId=null;
     notify('Annonce supprimée');await Promise.all([loadMine(),loadPublic()]);
   }
-  return {attach,setUser,loadPublic,loadMine,renderMarket,setKind,cancelEdit,edit,submit,remove};
+  return {attach,setUser,loadPublic,loadMine,renderMarket,renderHomePreview,setKind,cancelEdit,edit,submit,remove};
 }
