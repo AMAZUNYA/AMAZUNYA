@@ -122,3 +122,22 @@ test('le nom public HTML du correspondant est échappé dans la liste et la conv
   assert.doesNotMatch(app.view, /<img src=x onerror=/);
   assert.equal((app.view.match(/&lt;img src=x onerror=alert\(1\)&gt;/g) || []).length, 2);
 });
+
+
+test('la messagerie affiche les messages récents dans le bon ordre', async () => {
+  const thread = { id: conversationId, sender_id: self, recipient_id: other };
+  // L'API retourne les messages du plus récent au plus ancien.
+  const app = setup({
+    initialThreads: [thread],
+    messages: [
+      { id: 'm3', conversation_id: conversationId, sender_id: other, body: 'Message trois' },
+      { id: 'm2', conversation_id: conversationId, sender_id: self, body: 'Message deux' },
+      { id: 'm1', conversation_id: conversationId, sender_id: other, body: 'Message un' }
+    ]
+  });
+  app.instance.setUser({ id: self });
+  await app.instance.loadThreads();
+  await app.instance.loadMessages(conversationId);
+  assert.ok(app.view.indexOf('Message un') < app.view.indexOf('Message deux'));
+  assert.ok(app.view.indexOf('Message deux') < app.view.indexOf('Message trois'));
+});
