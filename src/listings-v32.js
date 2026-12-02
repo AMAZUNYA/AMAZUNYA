@@ -12,7 +12,7 @@ export function createMarketplace(client,notify){
     if(loading)return;
     loading=true;error='';refresh();
     try{
-      const {data,error:err}=await client.from('listings').select('id,kind,title,description,city,price_eur,created_at').eq('status','publiee').order('created_at',{ascending:false}).limit(100);
+      const {data,error:err}=await client.from('listings').select('id,owner_id,kind,title,description,city,price_eur,created_at').eq('status','publiee').order('created_at',{ascending:false}).limit(100);
       if(err)throw err;publicItems=data||[];loaded=true;
     }catch(err){error=String(err.message||'Réseau indisponible')}
     finally{loading=false;refresh();if(page()==='home')repaint()}
@@ -26,7 +26,7 @@ export function createMarketplace(client,notify){
     }catch(err){if(user?.id===owner)ownerError=String(err.message||'Chargement impossible')}
     finally{ownerLoading=false;refresh()}
   }
-  const card=p=>`<article class="content-card"><div class="card-top"><div class="card-avatar">${p.kind==='service'?'🛠':'🛍️'}</div><span class="card-tag">${p.kind==='service'?'Service':'Produit'}</span></div><h3>${escapeText(p.title)}</h3><p>${escapeText(p.description)}</p><div class="meta"><span>⌖ ${escapeText(p.city||'Non précisé')}</span></div><div class="card-bottom"><strong>${escapeText(money(p.price_eur))}</strong><span class="card-tag">Annonce publique</span></div></article>`;
+  const card=p=>`<article class="content-card"><div class="card-top"><div class="card-avatar">${p.kind==='service'?'🛠':'🛍️'}</div><span class="card-tag">${p.kind==='service'?'Service':'Produit'}</span></div><h3>${escapeText(p.title)}</h3><p>${escapeText(p.description)}</p><div class="meta"><span>⌖ ${escapeText(p.city||'Non précisé')}</span></div><div class="card-bottom"><strong>${escapeText(money(p.price_eur))}</strong><button class="mini-btn" data-member-contact="${escapeText(p.owner_id)}">Contacter →</button></div></article>`;
   function form(){
     if(!user)return '<div class="notice">Pour publier une annonce, créez un compte ou connectez-vous. <button class="secondary-btn" data-nav="auth">Se connecter →</button></div>';
     const editing=myItems.find(x=>x.id===editId);
