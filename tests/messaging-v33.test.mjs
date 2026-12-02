@@ -10,7 +10,7 @@ const self = '11111111-1111-4111-8111-111111111111';
 const other = '22222222-2222-4222-8222-222222222222';
 const conversationId = '33333333-3333-4333-8333-333333333333';
 
-function setup({ initialThreads = [], messages = [], onInsert = null } = {}) {
+function setup({ initialThreads = [], messages = [], onInsert = null, profileName = 'Professionnel réel' } = {}) {
   let threads = initialThreads;
   let inserted = 0;
   let view = '';
@@ -45,7 +45,7 @@ function setup({ initialThreads = [], messages = [], onInsert = null } = {}) {
         };
       }
       if (table === 'profiles') {
-        return { select() { return { in: async () => ({ data: [{ id: other, display_name: 'Professionnel réel' }], error: null }) }; } };
+        return { select() { return { in: async () => ({ data: [{ id: other, display_name: profileName }], error: null }) }; } };
       }
       if (table === 'direct_messages') {
         return { select() { return { eq() { return { order() { return { limit: async () => ({ data: messages, error: null }) }; } }; } }; } };
@@ -105,4 +105,20 @@ test('il est impossible de démarrer une conversation avec soi-même', async () 
   await app.instance.contact(self);
   assert.equal(app.inserted, 0);
   assert.match(app.notifications.join(' '), /vous-même/);
+});
+
+
+test('le nom public HTML du correspondant est échappé dans la liste et la conversation', async () => {
+  const thread = { id: conversationId, sender_id: self, recipient_id: other };
+  const app = setup({
+    initialThreads: [thread],
+    profileName: '<img src=x onerror=alert(1)>',
+    messages: []
+  });
+  app.instance.setUser({ id: self });
+  await app.instance.loadThreads();
+  await app.instance.loadMessages(conversationId);
+  assert.match(app.view, /&lt;img src=x onerror=alert\(1\)&gt;/);
+  assert.doesNotMatch(app.view, /<img src=x onerror=/);
+  assert.equal((app.view.match(/&lt;img src=x onerror=alert\(1\)&gt;/g) || []).length, 2);
 });
