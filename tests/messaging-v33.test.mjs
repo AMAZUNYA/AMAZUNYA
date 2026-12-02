@@ -1,0 +1,108 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { readFile } from 'node:fs/promises';
+
+// Le site n'utilise pas package.json/type:module : charger le module ES depuis son contenu.
+const source = await readFile(new URL('../src/messaging-v33.js', import.meta.url), 'utf8');
+const { createMessaging } = await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'));
+
+const self = '11111111-1111-4111-8111-111111111111';
+const other = '22222222-2222-4222-8222-222222222222';
+const conversationId = '33333333-3333-4333-8333-333333333333';
+
+function setup({ initialThreads = [], messages = [], onInsert = null } = {}) {
+  let threads = initialThreads;
+  let inserted = 0;
+  let view = '';
+  const routes = [];
+  const notifications = [];
+  const client = {
+    from(table) {
+      if (table === 'conversations') {
+        return {
+          select() {
+            return { order() { return { limit: async () => ({ data: threads, error: null }) }; } };
+          },
+          insert(data) {
+            inserted += 1;
+            return {
+              select() {
+                return {
+                  single: async () => {
+                    if (onInsert) {
+                      const result = onInsert(data, threads);
+                      if (result.threads) threads = result.threads;
+                      return result.response;
+                    }
+                    const row = { ...data, id: conversationId, created_at: new Date().toISOString() };
+                    threads = [row, ...threads];
+                    return { data: row, error: null };
+                  }
+                };
+              }
+            };
+          }
+        };
+      }
+      if (table === 'profiles') {
+        return { select() { return { in: async () => ({ data: [{ id: other, display_name: 'Professionnel réel' }], error: null }) }; } };
+      }
+      if (table === 'direct_messages') {
+        return { select() { return { eq() { return { order() { return { limit: async () => ({ data: messages, error: null }) }; } }; } }; } };
+      }
+      throw new Error('Table inconnue : ' + table);
+    }
+  };
+  const instance = createMessaging(client, text => notifications.push(text));
+  instance.attach({
+    repaint: () => { view = instance.render(); },
+    page: () => 'messages',
+    navigate: route => routes.push(route)
+  });
+  return { instance, routes, notifications, get view() { return view; }, get inserted() { return inserted; } };
+}
+
+test('la messagerie demande une connexion sans utilisateur', () => {
+  const instance = createMessaging(null, () => {});
+  assert.match(instance.render(), /Se connecter/);
+});
+
+test('un participant voit son correspondant et les messages HTML sont échappés', async () => {
+  const thread = { id: conversationId, sender_id: self, recipient_id: other };
+  const app = setup({
+    initialThreads: [thread],
+    messages: [{ id: 'm1', conversation_id: conversationId, sender_id: other, body: '<script>danger</script>' }]
+  });
+  app.instance.setUser({ id: self });
+  await app.instance.loadThreads();
+  await app.instance.loadMessages(conversationId);
+  assert.match(app.view, /Professionnel réel/);
+  assert.match(app.view, /&lt;script&gt;danger&lt;\/script&gt;/);
+  assert.doesNotMatch(app.view, /<script>/);
+  await app.instance.contact(other);
+  assert.equal(app.inserted, 0, 'la conversation existante ne doit pas être dupliquée');
+  assert.ok(app.routes.includes('messages'));
+});
+
+test('une création concurrente récupère la conversation unique après erreur 23505', async () => {
+  const thread = { id: conversationId, sender_id: other, recipient_id: self };
+  const app = setup({
+    onInsert: () => ({
+      threads: [thread],
+      response: { data: null, error: { code: '23505', message: 'unique_violation' } }
+    })
+  });
+  app.instance.setUser({ id: self });
+  await app.instance.contact(other);
+  assert.equal(app.inserted, 1);
+  assert.ok(app.routes.includes('messages'));
+  assert.equal(app.notifications.length, 0);
+});
+
+test('il est impossible de démarrer une conversation avec soi-même', async () => {
+  const app = setup();
+  app.instance.setUser({ id: self });
+  await app.instance.contact(self);
+  assert.equal(app.inserted, 0);
+  assert.match(app.notifications.join(' '), /vous-même/);
+});
