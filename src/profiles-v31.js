@@ -34,7 +34,7 @@ export function createProfiles(client,notify){
   }
   function card(p){
     const u=websiteURL(p.website||'');
-    return `<article class="content-card"><div class="card-top"><div class="card-avatar">✦</div><span class="card-tag">${p.account_type==='association'?'Association':'Professionnel'}</span></div><h3>${esc(p.display_name)}</h3><p>${esc(p.about||'Présentation à venir.')}</p><div class="meta"><span>⌖ ${esc(p.city||'Ville non renseignée')}</span><span>${esc(p.profession||'Activité à préciser')}</span></div><div class="card-bottom"><strong>Profil public</strong>${u?`<a class="mini-btn" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Site web ↗</a>`:''}</div></article>`;
+    return `<article class="content-card"><div class="card-top"><div class="card-avatar">✦</div><span class="card-tag">${p.account_type==='association'?'Association':'Professionnel'}</span></div><h3>${esc(p.display_name)}</h3><p>${esc(p.about||'Présentation à venir.')}</p><div class="meta"><span>⌖ ${esc(p.city||'Ville non renseignée')}</span><span>${esc(p.profession||'Activité à préciser')}</span></div><div class="card-bottom"><strong>Profil public</strong><button class="mini-btn" data-member-contact="${esc(p.id)}">Contacter →</button>${u?`<a class="mini-btn" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Site web ↗</a>`:''}</div></article>`;
   }
   function renderHomePreview(){
     if(listLoading)return '<div class="notice">Chargement des professionnels réels…</div>';
