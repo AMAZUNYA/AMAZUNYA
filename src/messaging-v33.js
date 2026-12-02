@@ -34,9 +34,9 @@ export function createMessaging(client,notify){
   if(!user||!client||!threads.some(t=>t.id===conversationId))return;
   currentId=conversationId;loadingMessages=true;refresh();
   try{
-   const {data,error:err}=await client.from('direct_messages').select('id,conversation_id,sender_id,body,created_at').eq('conversation_id',conversationId).order('created_at',{ascending:true}).limit(200);
+   const {data,error:err}=await client.from('direct_messages').select('id,conversation_id,sender_id,body,created_at').eq('conversation_id',conversationId).order('created_at',{ascending:false}).limit(200);
    if(err)throw err;
-   if(currentId===conversationId)messages=data||[];
+   if(currentId===conversationId)messages=(data||[]).slice().reverse();
   }catch(err){notify('Messages : '+(err.message||'Chargement impossible'));}
   finally{loadingMessages=false;refresh();}
  }
