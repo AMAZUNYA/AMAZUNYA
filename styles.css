@@ -6,3 +6,9 @@
 
 /* AMAZUNYA V2.1 — écrans de présentation de l'authentification */
 .auth-layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(240px,.7fr);gap:16px}.auth-panel{max-width:710px}.auth-panel h2,.auth-aside h2{font:700 24px Outfit,sans-serif;margin:24px 0 8px}.auth-description,.auth-aside p{font-size:13px;color:#a7c4c9;line-height:1.7}.auth-switch{display:flex;gap:8px;padding:5px;border:1px solid #35636d;border-radius:13px;background:#092531}.auth-switch button{flex:1;border:0;border-radius:9px;background:transparent;color:#a9cad0;padding:12px;font-weight:700}.auth-switch button.active{background:#1c6262;color:#9afbed}.auth-panel form .primary-btn{margin-top:12px}.auth-aside{display:flex;flex-direction:column;align-items:flex-start;justify-content:center}.auth-aside img{width:115px;height:115px;object-fit:cover;border-radius:24px;border:1px solid #55bdb7}.auth-aside .secondary-btn{margin-top:18px}.auth-cta{border:1px solid #36736f;border-radius:14px;padding:16px;background:#134047;margin:16px 0}.auth-cta strong{font:700 16px Outfit}.auth-cta p{font-size:12px;color:#c1dbdd;line-height:1.6}@media(max-width:760px){.auth-layout{grid-template-columns:1fr}.auth-aside{display:none}.auth-panel{padding:17px}}
+
+/* AMAZUNYA V3.1 — Publication volontaire des profils professionnels */
+.publish-option{display:flex;align-items:flex-start;gap:12px;margin:20px 0;padding:16px;border:1px solid #37746e;border-radius:12px;background:#133e45;color:#d4edea;font-size:13px;line-height:1.55;cursor:pointer}
+.publish-option input{width:19px;height:19px;flex-shrink:0;accent-color:#58d4c4;margin-top:1px}
+#v31-profile-feedback{font-size:13px;line-height:1.5;color:#f5d395;margin-top:14px}
+.content-card a.mini-btn{display:inline-flex;align-items:center;text-decoration:none}
